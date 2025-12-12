@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Qileo Bank | Client Professionnel</title>
+    <!-- Favicon (Data URI for immediate display) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%2300A389'/><text x='50' y='65' font-size='50' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>Q</text></svg>">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Symbols+Rounded" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Light Theme Palette - Professional & Credible */
+            --primary: #00A389; 
+            --primary-dark: #008f78;
+            --primary-soft: #e0f2f1;
+            
+            --bg-body: #F3F4F6;
+            --bg-surface: #FFFFFF;
+            --bg-sidebar: #FFFFFF;
+            
+            --text-main: #111827;
+            --text-muted: #6B7280;
+            --border: 1px solid #E5E7EB;
+            
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            
+            --danger: #EF4444;
+            --success: #10B981;
+            
+            --radius-lg: 16px;
+            --radius-md: 10px;
+        }
+
+        /* --- Transitions for Theme Switching if needed --- */
+        body.dark-mode {
+            --bg-body: #0F172A;
+            --bg-surface: #1E293B;
+            --bg-sidebar: #1E293B;
+            --text-main: #F9FAFB;
+            --text-muted: #9CA3AF;
+            --border: 1px solid #374151;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            overflow-x: hidden;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        h1, h2, h3 { font-family: 'Outfit', sans-serif; }
+        button { cursor: pointer; border: none; background: none; font-family: inherit; }
+        .hidden { display: none !important; }
+
+        /* --- UI Components --- */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 10px 20px; border-radius: 8px; font-weight: 600; transition: 0.2s;
+            font-size: 0.95rem;
+        }
+        .btn-primary {
+            background-color: var(--primary); color: white;
+            box-shadow: 0 4px 10px rgba(0, 163, 137, 0.2);
+        }
+        .btn-primary:hover { background-color: var(--primary-dark); transform: translateY(-1px); }
+        .btn-danger { background-color: var(--danger); color: white; }
+        
+        .card-box {
+            background: var(--bg-surface);
+            border: var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* --- Layout --- */
+        .layout { display: flex; height: 100vh; }
+        
+        .sidebar {
+            width: 280px;
+            background: var(--bg-sidebar);
+            border-right: var(--border);
+            display: flex; flex-direction: column;
+            padding: 20px;
+            position: relative;
+            z-index: 50;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+        
+        /* Mobile Menu */
+        .overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 40;
+            opacity: 0; pointer-events: none; transition: 0.3s;
+        }
+        .overlay.active { opacity: 1; pointer-events: auto; }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                position: fixed; inset: 0 auto 0 0;
+                transform: translateX(-100%);
+                width: 80%; max-width: 300px;
+            }
+            .sidebar.active { transform: translateX(0); }
+        }
+
+        /* Nav */
+        .nav-link {
+            display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+            color: var(--text-muted); text-decoration: none; font-weight: 500;
+            border-radius: var(--radius-md); margin-bottom: 4px;
+            transition: 0.2s;
+        }
+        .nav-link:hover, .nav-link.active {
+            background-color: var(--primary-soft); color: var(--primary);
+        }
+        
+        /* content */
+        .header {
+            height: 64px; background: var(--bg-surface); border-bottom: var(--border);
+            display: flex; align-items: center; justify-content: space-between; padding: 0 20px;
+        }
+        .page-content { flex: 1; overflow-y: auto; padding: 20px; }
+
+        /* GRID SYSTEM */
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px; }
+        .grid-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; }
+
+        /* ULTRA RESPONSIVE ADAPTATIONS */
+        @media (max-width: 1024px) {
+            /* Full Tablet Adaptation */
+            .grid-2 { grid-template-columns: 1fr; } 
+        }
+
+        @media (max-width: 768px) {
+            /* Standard Mobile */
+            .sidebar {
+                box-shadow: 10px 0 30px rgba(0,0,0,0.1);
+            }
+            .header { padding: 0 16px; }
+            .page-content { padding: 16px; }
+            h1 { font-size: 2rem !important; }
+            
+            /* Card stack vertically on mobile */
+            .card-box { padding: 20px; }
+            
+            /* Hide non-critical columns in lists if needed, or stack flex items */
+        }
+
+        @media (max-width: 480px) {
+            /* Small Mobile */
+            .bank-card { aspect-ratio: auto; height: auto; min-height: 200px; }
+            .card-num { font-size: 1.1rem; letter-spacing: 1px; }
+            .btn { width: 100%; justify-content: center; } /* Full width buttons */
+            .grid-info { grid-template-columns: 1fr 1fr; } /* 2 cols for info on tiny screens */
+            
+            /* Payment Form Adaptation */
+            .input-pay { font-size: 16px; /* prevent zoom */ }
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 350px) {
+            /* Tiny Watch/Old Phone */
+            .grid-info { grid-template-columns: 1fr; } /* Stack everything */
+            h1 { font-size: 1.8rem !important; }
+            .card-details-row { flex-direction: column; gap: 8px; }
+            .nav-link { font-size: 0.9rem; padding: 10px; }
+        }
+
+        /* Large Screens (TV/Desktop) alignment fixes */
+        @media (min-width: 1600px) {
+            .page-content { display: flex; justify-content: center; }
+            #content-container > div { width: 100%; max-width: 1400px; }
+        }
+
+        /* REALISTIC 3D CARD SYSTEM */
+        .card-perspective { perspective: 1500px; width: 100%; max-width: 420px; margin: 0 auto 40px; }
+        
+        .bank-card {
+            width: 100%; aspect-ratio: 1.58; position: relative;
+            transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer; border-radius: 20px; box-shadow: var(--shadow-xl);
+        }
+        .bank-card.flipped { transform: rotateY(180deg); }
+        
+        /* Faces */
+        .card-face {
+            position: absolute; inset: 0; backface-visibility: hidden;
+            border-radius: 20px; padding: 25px;
+            background: linear-gradient(135deg, #0B1120 0%, #1E293B 100%);
+            display: flex; flex-direction: column; justify-content: space-between;
+            border: 1px solid rgba(255,255,255,0.1); overflow: hidden;
+        }
+        /* Metal Shader Shine */
+        .card-face::after {
+            content: ''; position: absolute; inset: 0; 
+            background: linear-gradient(125deg, transparent 30%, rgba(255,255,255,0.05) 45%, rgba(255,255,255,0.2) 50%, rgba(255,255,255,0.05) 55%, transparent 70%);
+            pointer-events: none;
+        }
+        
+        .card-face.back { transform: rotateY(180deg); background: #111; padding: 0; }
+        
+        /* Front Details */
+        .chip { width: 45px; height: 34px; background: linear-gradient(135deg, #FFD700, #B8860B); border-radius: 6px; position: relative; }
+        .chip::before { content:''; position: absolute; inset:0; border:1px solid rgba(0,0,0,0.3); background: repeating-linear-gradient(90deg, transparent 0, transparent 8px, rgba(0,0,0,0.1) 9px, transparent 10px); border-radius: 6px; }
+        
+        .card-num { font-family: 'Share Tech Mono', monospace; font-size: 1.5rem; letter-spacing: 3px; color: white; text-shadow: 0 2px 4px rgba(0,0,0,0.8); margin-top: 20px; }
+        .card-name { font-family: 'Outfit'; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; font-size: 0.9rem; }
+        .card-brand { position: absolute; top: 25px; right: 25px; font-weight: 800; font-style: italic; font-size: 1.2rem; opacity: 0.9; }
+        
+        /* Back Details */
+        .magnetic-strip { height: 55px; background: #222; margin-top: 25px; width: 100%; }
+        .cvv-strip { background: #fff; color: #000; width: 80px; padding: 8px; margin: 15px 30px 0 auto; text-align: center; font-weight: 700; border-radius: 4px; font-family: monospace; }
+        .legal-text { font-size: 0.55rem; color: #666; padding: 20px; text-align: justify; margin-top: auto; opacity: 0.7; }
+
+        /* COMMAND CENTER GRID */
+        .command-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; margin-top: 30px;
+        }
+        .cmd-btn {
+            background: var(--bg-surface); border-radius: 16px; padding: 20px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+            border: var(--border); transition: 0.2s; box-shadow: var(--shadow-sm); cursor: pointer; text-align: center;
+        }
+        .cmd-btn:hover { border-color: var(--primary); transform: translateY(-3px); box-shadow: var(--shadow-md); }
+        .cmd-btn:active { transform: translateY(0); }
+        .cmd-icon {
+            width: 44px; height: 44px; background: #F3F4F6; color: var(--text-muted);
+            border-radius: 12px; display: flex; align-items: center; justify-content: center; transition: 0.3s;
+        }
+        .cmd-btn:hover .cmd-icon { background: var(--primary-soft); color: var(--primary); }
+        .cmd-label { font-size: 0.85rem; font-weight: 600; color: var(--text-main); }
+        .cmd-status { font-size: 0.7rem; color: var(--text-muted); margin-top: -8px; }
+
+        .cmd-btn.active .cmd-icon { background: var(--primary); color: white; }
+        .cmd-btn.danger:hover .cmd-icon { background: #FEE2E2; color: var(--danger); }
+
+        /* SCAM / PAYMENT PAGE STYLE */
+        .payment-modal {
+            position: fixed; inset: 0; background: #fff; z-index: 3000;
+            display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+            padding: 40px 20px; overflow-y: auto; animation: slideUp 0.4s;
+        }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        
+        .pay-form {
+            width: 100%; max-width: 450px; background: #fff;
+            
+        }
+        .input-pay {
+            width: 100%; padding: 14px; border: 1px solid #ccc; border-radius: 6px;
+            margin-bottom: 16px; font-size: 1rem;
+        }
+        
+        .secure-badge {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            background: #F0FDF4; color: #15803D; padding: 10px; border-radius: 6px;
+            font-size: 0.9rem; font-weight: 500; margin-bottom: 24px;
+        }
+        
+        /* SETTINGS SWITCHES */
+        .setting-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 16px 0; border-bottom: var(--border);
+        }
+        .toggle-switch {
+            position: relative; width: 50px; height: 26px;
+            background: #E5E7EB; border-radius: 20px; cursor: pointer; transition: 0.3s;
+        }
+        .toggle-switch.on { background: var(--primary); }
+        .toggle-knob {
+            position: absolute; top: 3px; left: 3px; width: 20px; height: 20px;
+            background: white; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            transition: 0.3s;
+        }
+        .toggle-switch.on .toggle-knob { transform: translateX(24px); }
+
+    </style>
+</head>
+<body>
+
+    <!-- OVERLAY FOR MOBILE SIDEBAR -->
+    <div id="sidebar-overlay" class="overlay" onclick="toggleSidebar()"></div>
+
+    <!-- MAIN APP LAYOUT -->
+    <div class="layout" id="app">
+        <aside class="sidebar" id="sidebar">
+            <div style="margin-bottom: 40px; padding-left: 10px;">
+                <h2 style="color: var(--primary); font-size: 1.8rem;">Qileo Bank.</h2>
+            </div>
+            
+            <nav id="nav-container">
+                <a href="#" class="nav-link active" onclick="navigate('dashboard', this)"><span class="material-symbols-rounded">space_dashboard</span> Tableau de bord</a>
+                <a href="#" class="nav-link" onclick="navigate('cards', this)"><span class="material-symbols-rounded">credit_card</span> Cartes</a>
+                <a href="#" class="nav-link" onclick="navigate('transfers', this)"><span class="material-symbols-rounded">sync_alt</span> Virements</a>
+                <a href="#" class="nav-link" onclick="navigate('docs', this)"><span class="material-symbols-rounded">folder</span> Documents</a>
+                
+                <!-- Messaging (New) -->
+                <a href="#" class="nav-link" onclick="navigate('messages', this)">
+                    <div style="position: relative; display: flex; align-items: center; gap: 12px;">
+                        <span class="material-symbols-rounded">chat</span>
+                        <div style="position: absolute; top: -2px; left: 16px; width: 8px; height: 8px; background: #EF4444; border-radius: 50%; border: 1px solid var(--bg-body);"></div>
+                        <span>Messagerie</span>
+                    </div>
+                </a>
+
+                <a href="#" class="nav-link" onclick="navigate('settings', this)"><span class="material-symbols-rounded">settings</span> Paramètres</a>
+            </nav>
+            
+            <div style="margin-top: auto; padding-top: 20px; border-top: var(--border);">
+                 <a href="#" class="nav-link" style="color: var(--danger);" onclick="alert('Déconnexion...')"><span class="material-symbols-rounded">logout</span> Déconnexion</a>
+            </div>
+        </aside>
+
+        <main class="main">
+            <!-- Header -->
+            <header class="header">
+                <button onclick="toggleSidebar()" class="btn hidden-desktop" style="display: none;"><span class="material-symbols-rounded">menu</span></button>
+                <h3 id="page-title">Tableau de bord</h3>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <button class="btn" onclick="triggerAlert()"><span class="material-symbols-rounded">notifications</span></button>
+                    <div style="width: 32px; height: 32px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700;">D</div>
+                </div>
+            </header>
+
+            <!-- Pages -->
+            <div class="page-content" id="content-container">
+                
+                <!-- DASHBOARD PAGE -->
+                <div id="view-dashboard">
+                    <!-- Top Row: Balance & Score -->
+                    <div class="grid-2-custom" style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 24px;">
+                        <!-- Main Balance -->
+                        <div class="card-box" style="background: linear-gradient(120deg, var(--primary) 0%, #008f78 100%); color: white; position: relative; overflow: hidden;">
+                            <div style="position: relative; z-index: 2;">
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                                    <p style="opacity: 0.9; font-weight: 500;">Solde total estimé</p>
+                                    <span class="material-symbols-rounded" style="opacity: 0.6;">visibility</span>
+                                </div>
+                                <h1 style="font-size: clamp(2rem, 4vw, 3rem); font-family: 'Outfit'; margin: 10px 0 24px;">75 000,00 €</h1>
+                                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                                    <button class="btn" style="background: rgba(255,255,255,0.2); backdrop-filter: blur(4px); color: white; border: 1px solid rgba(255,255,255,0.3);" onclick="triggerScamLock()">
+                                        <span class="material-symbols-rounded">add</span> Virement
+                                    </button>
+                                    <button class="btn" style="background: rgba(255,255,255,0.2); backdrop-filter: blur(4px); color: white; border: 1px solid rgba(255,255,255,0.3);" onclick="triggerScamLock()">
+                                        <span class="material-symbols-rounded">history</span> Historique
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- Deco Circle -->
+                            <div style="position: absolute; right: -50px; top: -50px; width: 200px; height: 200px; background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 60%); border-radius: 50%; pointer-events: none;"></div>
+                        </div>
+
+                        <!-- 1. Financial Health Score Widget -->
+                        <div class="card-box" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+                            <h4 style="color: var(--text-muted); margin-bottom: 10px;">Santé Financière</h4>
+                            <div style="width: 80px; height: 80px; border-radius: 50%; background: conic-gradient(var(--success) 0% 85%, #E5E7EB 85% 100%); display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+                                <div style="width: 65px; height: 65px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.2rem; color: var(--success);">85/100</div>
+                            </div>
+                            <p style="font-size: 0.8rem; color: var(--success); font-weight: 600;">Excellent</p>
+                            <p style="font-size: 0.7rem; color: var(--text-muted);">Vous gérez parfaitement votre budget.</p>
+                        </div>
+                    </div>
+
+                    <!-- 2. Market Ticker (Live Simulation) -->
+                    <div style="margin-bottom: 24px; overflow: hidden; white-space: nowrap; background: var(--bg-surface); padding: 10px; border-radius: 8px; border: var(--border);">
+                        <div style="display: inline-block; animation: scroll-left 20s linear infinite;">
+                            <span style="font-weight: 600; color: var(--text-muted); margin-right: 20px;">MARCHÉS :</span>
+                            <span style="color: var(--success); font-weight: 700; margin-right: 20px;">CAC 40 ▲ 7,450.2 (+1.2%)</span>
+                            <span style="color: var(--danger); font-weight: 700; margin-right: 20px;">EUR/USD ▼ 1.08 (-0.1%)</span>
+                            <span style="color: var(--success); font-weight: 700; margin-right: 20px;">BITCOIN ▲ 42,300 (+3.5%)</span>
+                            <span style="color: var(--success); font-weight: 700; margin-right: 20px;">OR (GOLD) ▲ 1,980.5 (+0.4%)</span>
+                            <span style="color: var(--text-main); font-weight: 600; margin-right: 20px;">TAUX QILEO 3.5% GARANTI</span>
+                        </div>
+                    </div>
+                    <style>@keyframes scroll-left { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }</style>
+
+                    <!-- Middle Grid: 10+ Elements -->
+                    <div class="grid-2">
+                        <!-- 3. Shortcuts Grid -->
+                        <div class="card-box">
+                            <h4 style="margin-bottom: 16px;">Accès Rapide</h4>
+                            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; text-align: center;">
+                                <div onclick="triggerScamLock()" style="cursor: pointer;"><div style="background: #eff6ff; color: #3b82f6; width: 48px; height: 48px; border-radius: 12px; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center;"><span class="material-symbols-rounded">send</span></div><span style="font-size: 0.7rem;">Virement</span></div>
+                                <div onclick="triggerScamLock()" style="cursor: pointer;"><div style="background: #f0fdf4; color: #22c55e; width: 48px; height: 48px; border-radius: 12px; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center;"><span class="material-symbols-rounded">qr_code_scanner</span></div><span style="font-size: 0.7rem;">Scan</span></div>
+                                <div onclick="triggerScamLock()" style="cursor: pointer;"><div style="background: #fef2f2; color: #ef4444; width: 48px; height: 48px; border-radius: 12px; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center;"><span class="material-symbols-rounded">credit_card</span></div><span style="font-size: 0.7rem;">Plafond</span></div>
+                                <div onclick="triggerScamLock()" style="cursor: pointer;"><div style="background: #fff7ed; color: #f97316; width: 48px; height: 48px; border-radius: 12px; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center;"><span class="material-symbols-rounded">support_agent</span></div><span style="font-size: 0.7rem;">Conseil</span></div>
+                                <div onclick="triggerScamLock()" style="cursor: pointer;"><div style="background: #f5f3ff; color: #8b5cf6; width: 48px; height: 48px; border-radius: 12px; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center;"><span class="material-symbols-rounded">receipt_long</span></div><span style="font-size: 0.7rem;">RIB</span></div>
+                                <div onclick="triggerScamLock()" style="cursor: pointer;"><div style="background: #ecfeff; color: #06b6d4; width: 48px; height: 48px; border-radius: 12px; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center;"><span class="material-symbols-rounded">savings</span></div><span style="font-size: 0.7rem;">Épargne</span></div>
+                                <div onclick="triggerScamLock()" style="cursor: pointer;"><div style="background: #fff1f2; color: #e11d48; width: 48px; height: 48px; border-radius: 12px; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center;"><span class="material-symbols-rounded">lock_clock</span></div><span style="font-size: 0.7rem;">Coffre</span></div>
+                                <div onclick="triggerScamLock()" style="cursor: pointer;"><div style="background: #fdf4ff; color: #d946ef; width: 48px; height: 48px; border-radius: 12px; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center;"><span class="material-symbols-rounded">add</span></div><span style="font-size: 0.7rem;">Plus</span></div>
+                            </div>
+                        </div>
+
+                        <!-- 4. Spending Analytics Chart (CSS) -->
+                        <div class="card-box">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 16px;">
+                                <h4>Dépenses (Déc)</h4>
+                                <span style="font-size: 0.8rem; color: var(--danger); font-weight: 700;">- 1 425 €</span>
+                            </div>
+                            <div style="display: flex; align-items: flex-end; justify-content: space-between; height: 100px; padding-top: 20px;">
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
+                                    <div style="width: 12px; height: 40%; background: #E5E7EB; border-radius: 4px;"></div><span style="font-size: 0.6rem;">L</span>
+                                </div>
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
+                                    <div style="width: 12px; height: 60%; background: #E5E7EB; border-radius: 4px;"></div><span style="font-size: 0.6rem;">M</span>
+                                </div>
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
+                                    <div style="width: 12px; height: 30%; background: #E5E7EB; border-radius: 4px;"></div><span style="font-size: 0.6rem;">M</span>
+                                </div>
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
+                                    <div style="width: 12px; height: 85%; background: var(--primary); border-radius: 4px; box-shadow: 0 4px 10px rgba(0, 163, 137, 0.3);"></div><span style="font-size: 0.6rem; font-weight: 700; color: var(--primary);">J</span>
+                                </div>
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
+                                    <div style="width: 12px; height: 50%; background: #E5E7EB; border-radius: 4px;"></div><span style="font-size: 0.6rem;">V</span>
+                                </div>
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
+                                    <div style="width: 12px; height: 90%; background: #E5E7EB; border-radius: 4px;"></div><span style="font-size: 0.6rem;">S</span>
+                                </div>
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
+                                    <div style="width: 12px; height: 20%; background: #E5E7EB; border-radius: 4px;"></div><span style="font-size: 0.6rem;">D</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 5. Upcoming Bills -->
+                        <div class="card-box">
+                            <h4 style="margin-bottom: 12px;">À venir (7 jours)</h4>
+                            <div style="display: flex; flex-direction: column; gap: 12px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <div style="width: 8px; height: 8px; background: var(--warning); border-radius: 50%;"></div>
+                                        <span style="font-size: 0.9rem;">Prélèvement URSSAF</span>
+                                    </div>
+                                    <span style="font-weight: 600;">- 850 €</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <div style="width: 8px; height: 8px; background: var(--warning); border-radius: 50%;"></div>
+                                        <span style="font-size: 0.9rem;">Abonnement Internet</span>
+                                    </div>
+                                    <span style="font-weight: 600;">- 39 €</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 6. Goals / Projects -->
+                        <div class="card-box">
+                            <h4 style="margin-bottom: 12px;">Mes Projets</h4>
+                            <div style="margin-bottom: 12px;">
+                                <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px;">
+                                    <span>Voyage Japon</span>
+                                    <span>85%</span>
+                                </div>
+                                <div style="width: 100%; height: 6px; background: #E5E7EB; border-radius: 4px;">
+                                    <div style="width: 85%; height: 100%; background: #8B5CF6; border-radius: 4px;"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px;">
+                                    <span>Nouvel iMac</span>
+                                    <span>40%</span>
+                                </div>
+                                <div style="width: 100%; height: 6px; background: #E5E7EB; border-radius: 4px;">
+                                    <div style="width: 40%; height: 100%; background: #EC4899; border-radius: 4px;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                         <!-- 7. Cashback -->
+                         <div class="card-box" style="background: #111827; color: #FCD34D;">
+                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                                <span class="material-symbols-rounded">hotel_class</span>
+                                <h4 style="color: white; margin: 0;">Qileo Rewards</h4>
+                            </div>
+                            <h2 style="font-size: 1.8rem; margin-bottom: 4px;">124,50 €</h2>
+                            <p style="font-size: 0.8rem; color: rgba(255,255,255,0.7);">Cagnottés ce mois-ci</p>
+                            <button class="btn" style="width: 100%; background: rgba(255,255,255,0.1); color: white; margin-top: 12px; font-size: 0.8rem;">Convertir</button>
+                        </div>
+                        
+                        <!-- 8. Document Summary -->
+                        <div class="card-box">
+                            <div style="display: flex; justify-content: space-between; align-items: start;">
+                                <div>
+                                    <h4 style="margin-bottom: 4px;">Documents</h4>
+                                    <p style="font-size: 0.8rem; color: var(--text-muted);">2 nouveaux reçus</p>
+                                </div>
+                                <span class="material-symbols-rounded" style="color: var(--primary);">folder</span>
+                            </div>
+                            <button class="btn btn-primary" style="width: 100%; margin-top: auto;" onclick="navigate('docs', document.querySelectorAll('.nav-link')[3])">Voir tout</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DOCUMENTS PAGE (New High Density) -->
+                <div id="view-docs" class="hidden">
+                    <div class="grid-2-custom">
+                        <div class="card-box" style="margin-bottom: 20px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                                <h3 style="margin: 0;">Espace Documents</h3>
+                                <div style="display: flex; gap: 10px;">
+                                    <button class="btn" style="border: 1px solid #E5E7EB;">Année 2023</button>
+                                    <button class="btn btn-primary"><span class="material-symbols-rounded">upload</span> Déposer</button>
+                                </div>
+                            </div>
+
+                            <!-- Docs List -->
+                            <div style="display: flex; flex-direction: column; gap: 0;">
+                                <!-- Header -->
+                                <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 40px; padding: 12px; font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); border-bottom: 2px solid #F3F4F6;">
+                                    <span>Nom du fichier</span>
+                                    <span>Type</span>
+                                    <span>Date</span>
+                                    <span></span>
+                                </div>
+
+                                <!-- Doc 1 -->
+                                <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 40px; padding: 16px 12px; border-bottom: 1px solid #F3F4F6; align-items: center; transition: 0.2s; cursor: pointer;" class="doc-row">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <div style="width: 32px; height: 32px; background: #FEE2E2; color: #EF4444; border-radius: 8px; display: flex; align-items: center; justify-content: center;"><span class="material-symbols-rounded" style="font-size: 18px;">picture_as_pdf</span></div>
+                                        <span style="font-weight: 500;">Relevé de Compte - Novembre 2023</span>
+                                    </div>
+                                    <span class="badge" style="background: #ECFDF5; color: var(--success); width: fit-content;">Vérifié</span>
+                                    <span style="color: var(--text-muted); font-size: 0.9rem;">01/12/2023</span>
+                                    <button style="color: var(--primary);" onclick="triggerScamLock()"><span class="material-symbols-rounded">download</span></button>
+                                </div>
+
+                                <!-- Doc 2 -->
+                                <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 40px; padding: 16px 12px; border-bottom: 1px solid #F3F4F6; align-items: center; transition: 0.2s; cursor: pointer;" class="doc-row">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <div style="width: 32px; height: 32px; background: #EFF6FF; color: #3B82F6; border-radius: 8px; display: flex; align-items: center; justify-content: center;"><span class="material-symbols-rounded" style="font-size: 18px;">description</span></div>
+                                        <span style="font-weight: 500;">Contrat Carte Platinum Visa</span>
+                                    </div>
+                                    <span class="badge" style="background: #ECFDF5; color: var(--success); width: fit-content;">Signé</span>
+                                    <span style="color: var(--text-muted); font-size: 0.9rem;">15/03/2022</span>
+                                    <button style="color: var(--primary);" onclick="triggerScamLock()"><span class="material-symbols-rounded">download</span></button>
+                                </div>
+
+                                <!-- Doc 3 -->
+                                <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 40px; padding: 16px 12px; border-bottom: 1px solid #F3F4F6; align-items: center; transition: 0.2s; cursor: pointer;" class="doc-row">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <div style="width: 32px; height: 32px; background: #FFF7ED; color: #F97316; border-radius: 8px; display: flex; align-items: center; justify-content: center;"><span class="material-symbols-rounded" style="font-size: 18px;">receipt</span></div>
+                                        <span style="font-weight: 500;">Attestation Fiscale 2022</span>
+                                    </div>
+                                    <span class="badge" style="background: #F3F4F6; color: var(--text-muted); width: fit-content;">Archivé</span>
+                                    <span style="color: var(--text-muted); font-size: 0.9rem;">20/05/2023</span>
+                                    <button style="color: var(--primary);" onclick="triggerScamLock()"><span class="material-symbols-rounded">download</span></button>
+                                </div>
+
+                                <!-- Doc 4 -->
+                                <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 40px; padding: 16px 12px; border-bottom: 1px solid #F3F4F6; align-items: center; transition: 0.2s; cursor: pointer;" class="doc-row">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <div style="width: 32px; height: 32px; background: #FEE2E2; color: #EF4444; border-radius: 8px; display: flex; align-items: center; justify-content: center;"><span class="material-symbols-rounded" style="font-size: 18px;">picture_as_pdf</span></div>
+                                        <span style="font-weight: 500;">Relevé de Compte - Octobre 2023</span>
+                                    </div>
+                                    <span class="badge" style="background: #ECFDF5; color: var(--success); width: fit-content;">Vérifié</span>
+                                    <span style="color: var(--text-muted); font-size: 0.9rem;">01/11/2023</span>
+                                    <button style="color: var(--primary);" onclick="triggerScamLock()"><span class="material-symbols-rounded">download</span></button>
+                                </div>
+                                
+                                <!-- Doc 5 -->
+                                <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 40px; padding: 16px 12px; border-bottom: 1px solid #F3F4F6; align-items: center; transition: 0.2s; cursor: pointer;" class="doc-row">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <div style="width: 32px; height: 32px; background: #F0FDF4; color: #16A34A; border-radius: 8px; display: flex; align-items: center; justify-content: center;"><span class="material-symbols-rounded" style="font-size: 18px;">security</span></div>
+                                        <span style="font-weight: 500;">Convention de Preuve Numérique</span>
+                                    </div>
+                                    <span class="badge" style="background: #ECFDF5; color: var(--success); width: fit-content;">Actif</span>
+                                    <span style="color: var(--text-muted); font-size: 0.9rem;">12/03/2019</span>
+                                    <button style="color: var(--primary);" onclick="triggerScamLock()"><span class="material-symbols-rounded">download</span></button>
+                                </div>
+                                
+                                 <!-- Doc 6 -->
+                                <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 40px; padding: 16px 12px; border-bottom: 1px solid #F3F4F6; align-items: center; transition: 0.2s; cursor: pointer;" class="doc-row">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <div style="width: 32px; height: 32px; background: #FAF5FF; color: #9333EA; border-radius: 8px; display: flex; align-items: center; justify-content: center;"><span class="material-symbols-rounded" style="font-size: 18px;">account_balance</span></div>
+                                        <span style="font-weight: 500;">RIB - IBAN Officiel</span>
+                                    </div>
+                                    <span class="badge" style="background: #ECFDF5; color: var(--success); width: fit-content;">Permanent</span>
+                                    <span style="color: var(--text-muted); font-size: 0.9rem;">--/--/--</span>
+                                    <button style="color: var(--primary);" onclick="triggerScamLock()"><span class="material-symbols-rounded">download</span></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARDS PAGE -->
+                <div id="view-cards" class="hidden">
+                    <div style="max-width: 800px; margin: 0 auto;">
+                        
+                        <!-- 3D CARD CONTAINER -->
+                        <div class="card-perspective">
+                            <div class="bank-card" id="my-card" onclick="flipCard()">
+                                <!-- Front -->
+                                <div class="card-face">
+                                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                                        <div class="chip"></div>
+                                        <span class="material-symbols-rounded" style="color: white; opacity: 0.8; font-size: 28px;">contactless</span>
+                                    </div>
+                                    <div class="card-brand">VISA Business</div>
+                                    
+                                    <div class="card-num" id="card-digits-display">4128 •••• •••• 2674</div>
+                                    
+                                    <div style="display: flex; justify-content: space-between; align-items: flex-end; color: white;">
+                                        <div>
+                                            <div style="font-size: 0.6rem; opacity: 0.7; text-transform: uppercase; margin-bottom: 2px;">Titulaire</div>
+                                            <div class="card-name">M. DARCQ</div>
+                                        </div>
+                                        <div>
+                                            <div style="font-size: 0.6rem; opacity: 0.7; text-transform: uppercase; margin-bottom: 2px;">Expire Fin</div>
+                                            <div class="card-name">07/28</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Back -->
+                                <div class="card-face back">
+                                    <div class="magnetic-strip"></div>
+                                    <div class="cvv-strip" id="cvv-display">•••</div>
+                                    <div class="legal-text">
+                                        Cette carte reste la propriété de Qileo Bank. En cas de perte ou de vol, veuillez faire opposition immédiatement. Usage strictement personnel et professionnel.
+                                        Service 24/7 : +33 1 00 00 00 00.
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="text-align: center; margin-top: 16px; color: var(--text-muted); font-size: 0.8rem; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                                <span class="material-symbols-rounded" style="font-size: 16px;">360</span> Touchez pour retourner
+                            </div>
+                        </div>
+
+                        <!-- COMMAND CENTER -->
+                        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
+                            <h3 style="margin: 0;">Centre de Commandes</h3>
+                            <span style="background: #ECFDF5; color: var(--success); font-size: 0.7rem; font-weight: 700; padding: 4px 8px; border-radius: 6px;">ACTIF</span>
+                        </div>
+
+                        <div class="command-grid">
+                            <!-- 1. Mask/Unmask -->
+                            <div class="cmd-btn" onclick="toggleCardMask(this)">
+                                <div class="cmd-icon"><span class="material-symbols-rounded">visibility</span></div>
+                                <div class="cmd-label">Afficher Chiffres</div>
+                                <div class="cmd-status">Masqué</div>
+                            </div>
+
+                            <!-- 2. Limits -->
+                            <div class="cmd-btn" onclick="triggerScamLock()">
+                                <div class="cmd-icon"><span class="material-symbols-rounded">equalizer</span></div>
+                                <div class="cmd-label">Plafonds</div>
+                                <div class="cmd-status">5k / 15k</div>
+                            </div>
+
+                            <!-- 3. Lock -->
+                            <div class="cmd-btn danger" onclick="triggerScamLock()">
+                                <div class="cmd-icon"><span class="material-symbols-rounded">lock</span></div>
+                                <div class="cmd-label">Verrouiller</div>
+                                <div class="cmd-status">Sécurité</div>
+                            </div>
+
+                            <!-- 4. PIN Code -->
+                            <div class="cmd-btn" onclick="alert('Code PIN envoyé par SMS au 06 ** ** ** 98')">
+                                <div class="cmd-icon"><span class="material-symbols-rounded">dialpad</span></div>
+                                <div class="cmd-label">Code PIN</div>
+                                <div class="cmd-status">Rappel SMS</div>
+                            </div>
+
+                            <!-- 5. Contactless -->
+                            <div class="cmd-btn active" onclick="this.classList.toggle('active')">
+                                <div class="cmd-icon"><span class="material-symbols-rounded">wifi</span></div>
+                                <div class="cmd-label">Sans Contact</div>
+                                <div class="cmd-status">Activé</div>
+                            </div>
+
+                            <!-- 6. Online Payments -->
+                            <div class="cmd-btn active" onclick="this.classList.toggle('active')">
+                                <div class="cmd-icon"><span class="material-symbols-rounded">public</span></div>
+                                <div class="cmd-label">Paiement Web</div>
+                                <div class="cmd-status">Activé</div>
+                            </div>
+
+                            <!-- 7. Opposition -->
+                            <div class="cmd-btn danger" onclick="triggerScamLock()">
+                                <div class="cmd-icon"><span class="material-symbols-rounded">cancel</span></div>
+                                <div class="cmd-label">Faire Opposition</div>
+                                <div class="cmd-status">Vol / Perte</div>
+                            </div>
+
+                            <!-- 8. Geoblocking -->
+                            <div class="cmd-btn" onclick="triggerScamLock()">
+                                <div class="cmd-icon"><span class="material-symbols-rounded">globe</span></div>
+                                <div class="cmd-label">Géoblocage</div>
+                                <div class="cmd-status">Monde entier</div>
+                            </div>
+
+                            <!-- 9. Apple Pay -->
+                            <div class="cmd-btn" onclick="alert('Ajout au Wallet Apple Pay...')">
+                                <div class="cmd-icon"><span class="material-symbols-rounded">phone_iphone</span></div>
+                                <div class="cmd-label">Apple Pay</div>
+                                <div class="cmd-status">Ajouter</div>
+                            </div>
+                            
+                            <!-- 10. Dynamic Crypto -->
+                            <div class="cmd-btn" onclick="triggerScamLock()">
+                                <div class="cmd-icon"><span class="material-symbols-rounded">sync_lock</span></div>
+                                <div class="cmd-label">Crypto Dynamique</div>
+                                <div class="cmd-status">Désactivé</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SETTINGS PAGE (Interactive Pro) -->
+                <div id="view-settings" class="hidden">
+                    <div style="max-width: 800px; margin: 0 auto;">
+                        <h3 style="margin-bottom: 24px;">Paramètres & Préférences</h3>
+
+                        <!-- 1. APPEARANCE & UX -->
+                        <div class="card-box" style="margin-bottom: 20px;">
+                            <h4 style="color: var(--text-muted); text-transform: uppercase; font-size: 0.75rem; margin-bottom: 16px;">Interface & Expérience</h4>
+                            
+                            <!-- Dark Mode -->
+                            <div class="setting-row">
+                                <div style="display:flex;align-items:center;gap:12px;">
+                                    <div style="width:36px;height:36px;background:#F3F4F6;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);"><span class="material-symbols-rounded">dark_mode</span></div>
+                                    <div>
+                                        <div style="font-weight:600;">Mode Sombre</div>
+                                        <div style="font-size:0.8rem;color:var(--text-muted);">Thème confort visuel</div>
+                                    </div>
+                                </div>
+                                <div class="toggle-switch" onclick="toggleTheme(this)">
+                                    <div class="toggle-knob"></div>
+                                </div>
+                            </div>
+
+                            <!-- Privacy Mode (Blur) -->
+                            <div class="setting-row">
+                                <div style="display:flex;align-items:center;gap:12px;">
+                                    <div style="width:36px;height:36px;background:#F3F4F6;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);"><span class="material-symbols-rounded">visibility_off</span></div>
+                                    <div>
+                                        <div style="font-weight:600;">Mode Discret (Confidentialité)</div>
+                                        <div style="font-size:0.8rem;color:var(--text-muted);">Flouter tous les montants à l'écran</div>
+                                    </div>
+                                </div>
+                                <div class="toggle-switch" onclick="togglePrivacy(this)">
+                                    <div class="toggle-knob"></div>
+                                </div>
+                            </div>
+
+                            <!-- Compact Mode -->
+                            <div class="setting-row">
+                                <div style="display:flex;align-items:center;gap:12px;">
+                                    <div style="width:36px;height:36px;background:#F3F4F6;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);"><span class="material-symbols-rounded">density_medium</span></div>
+                                    <div>
+                                        <div style="font-weight:600;">Affichage Compact</div>
+                                        <div style="font-size:0.8rem;color:var(--text-muted);">Réduire les espacements (Pro)</div>
+                                    </div>
+                                </div>
+                                <div class="toggle-switch" onclick="toggleCompact(this)">
+                                    <div class="toggle-knob"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. SECURITY -->
+                        <div class="card-box" style="margin-bottom: 20px;">
+                            <h4 style="color: var(--text-muted); text-transform: uppercase; font-size: 0.75rem; margin-bottom: 16px;">Sécurité Avancée</h4>
+
+                            <!-- Biometric -->
+                            <div class="setting-row">
+                                <div style="display:flex;align-items:center;gap:12px;">
+                                    <div style="width:36px;height:36px;background:#ECFDF5;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--success);"><span class="material-symbols-rounded">fingerprint</span></div>
+                                    <div>
+                                        <div style="font-weight:600;">Connexion Biométrique</div>
+                                        <div style="font-size:0.8rem;color:var(--text-muted);">FaceID / TouchID activé</div>
+                                    </div>
+                                </div>
+                                <div class="toggle-switch on" onclick="toggleSwitch(this)">
+                                    <div class="toggle-knob"></div>
+                                </div>
+                            </div>
+
+                            <!-- 2FA -->
+                            <div class="setting-row">
+                                <div style="display:flex;align-items:center;gap:12px;">
+                                    <div style="width:36px;height:36px;background:#FFF7ED;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#F97316;"><span class="material-symbols-rounded">phonelink_lock</span></div>
+                                    <div>
+                                        <div style="font-weight:600;">Double Authentification (2FA)</div>
+                                        <div style="font-size:0.8rem;color:var(--text-muted);">Validation mobile requise</div>
+                                    </div>
+                                </div>
+                                <div class="toggle-switch on" onclick="toggleSwitch(this)">
+                                    <div class="toggle-knob"></div>
+                                </div>
+                            </div>
+
+                            <!-- Auto Logout -->
+                            <div class="setting-row">
+                                <div style="display:flex;align-items:center;gap:12px;">
+                                    <div style="width:36px;height:36px;background:#F3F4F6;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);"><span class="material-symbols-rounded">timer</span></div>
+                                    <div>
+                                        <div style="font-weight:600;">Déconnexion Auto</div>
+                                        <div style="font-size:0.8rem;color:var(--text-muted);">Après inactivité</div>
+                                    </div>
+                                </div>
+                                <select style="background: var(--bg-body); color: var(--text-main); border: var(--border); padding: 6px 12px; border-radius: 6px;">
+                                    <option>5 min</option>
+                                    <option selected>15 min</option>
+                                    <option>30 min</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- 3. PRO TOOLS & ACCOUNTING -->
+                        <div class="card-box" style="margin-bottom: 20px;">
+                            <h4 style="color: var(--text-muted); text-transform: uppercase; font-size: 0.75rem; margin-bottom: 16px;">Outils Business & Compta</h4>
+
+                            <!-- Accountant Access -->
+                            <div class="setting-row">
+                                <div style="display:flex;align-items:center;gap:12px;">
+                                    <div style="width:36px;height:36px;background:#EFF6FF;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#3B82F6;"><span class="material-symbols-rounded">supervisor_account</span></div>
+                                    <div>
+                                        <div style="font-weight:600;">Accès Expert-Comptable</div>
+                                        <div style="font-size:0.8rem;color:var(--text-muted);">Partage Lecture Seule (Cabinet EXCO)</div>
+                                    </div>
+                                </div>
+                                <div class="toggle-switch on" onclick="toggleSwitch(this)">
+                                    <div class="toggle-knob"></div>
+                                </div>
+                            </div>
+
+                            <!-- Export Format -->
+                            <div class="setting-row">
+                                <div style="display:flex;align-items:center;gap:12px;">
+                                    <div style="width:36px;height:36px;background:#F3F4F6;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);"><span class="material-symbols-rounded">file_download</span></div>
+                                    <div>
+                                        <div style="font-weight:600;">Format Export Défaut</div>
+                                        <div style="font-size:0.8rem;color:var(--text-muted);">Pour vos relevés mensuels</div>
+                                    </div>
+                                </div>
+                                <div style="display:flex; gap:8px;">
+                                    <button class="badge" style="background:var(--primary); color:white; border:none;">PDF</button>
+                                    <button class="badge" style="background:var(--bg-body); color:var(--text-muted); border:var(--border);">CSV</button>
+                                    <button class="badge" style="background:var(--bg-body); color:var(--text-muted); border:var(--border);">QIF</button>
+                                </div>
+                            </div>
+                            
+                            <!-- API Key -->
+                            <div class="setting-row">
+                                <div style="display:flex;align-items:center;gap:12px;">
+                                    <div style="width:36px;height:36px;background:#F3F4F6;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);"><span class="material-symbols-rounded">api</span></div>
+                                    <div>
+                                        <div style="font-weight:600;">Clé API Production</div>
+                                        <div style="font-size:0.8rem;color:var(--text-muted);">Intégration ERP</div>
+                                    </div>
+                                </div>
+                                <button class="btn" style="padding: 6px 12px; font-size: 0.8rem; border: var(--border);" onclick="triggerScamLock()">Générer Clé</button>
+                            </div>
+                        </div>
+                        
+                         <!-- 4. DEVICES -->
+                        <div class="card-box">
+                            <h4 style="color: var(--text-muted); text-transform: uppercase; font-size: 0.75rem; margin-bottom: 16px;">Appareils Connectés</h4>
+                            
+                            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+                                <div style="display:flex; align-items:center; gap:12px;">
+                                    <span class="material-symbols-rounded" style="color:var(--text-muted);">laptop_mac</span>
+                                    <div>
+                                        <div style="font-weight:600;">MacBook Pro (Ce bureau)</div>
+                                        <div style="font-size:0.75rem; color:#10B981;">• En ligne (Paris, FR)</div>
+                                    </div>
+                                </div>
+                                <button style="color:var(--primary); font-weight:600; font-size:0.8rem;">Détails</button>
+                            </div>
+                             <div style="display:flex; align-items:center; justify-content:space-between;">
+                                <div style="display:flex; align-items:center; gap:12px;">
+                                    <span class="material-symbols-rounded" style="color:var(--text-muted);">phone_iphone</span>
+                                    <div>
+                                        <div style="font-weight:600;">iPhone 14 Pro de Elida</div>
+                                        <div style="font-size:0.75rem; color:var(--text-muted);">• Dernière connexion: 10:45</div>
+                                    </div>
+                                </div>
+                                <button style="color:var(--danger); font-weight:600; font-size:0.8rem;" onclick="confirm('Révoquer cet appareil ?')">Révoquer</button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                
+                <div id="view-transfers" class="hidden">
+                    <div class="card-box" style="padding-bottom: 40px;">
+                        <div style="display: flex; flex-direction: column; gap: 20px;">
+                            <!-- Header & Stats -->
+                            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;">
+                                <h3>Historique des Opérations</h3>
+                                <div style="display: flex; gap: 10px;">
+                                    <button class="btn" style="border: 1px solid #E5E7EB; background: white;"><span class="material-symbols-rounded">download</span> Export</button>
+                                    <button class="btn" style="border: 1px solid #E5E7EB; background: white;"><span class="material-symbols-rounded">tune</span> Filtrer</button>
+                                </div>
+                            </div>
+
+                            <!-- Financial Summary -->
+                            <div class="grid-2-custom" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px;">
+                                <div style="background: #F0FDF4; padding: 16px; border-radius: 12px; border: 1px solid #BBF7D0;">
+                                    <div style="font-size: 0.75rem; color: #166534; font-weight: 600; text-transform: uppercase;">Entrées (Déc)</div>
+                                    <div style="font-size: 1.2rem; font-weight: 700; color: #166534;">+ 13 290,00 €</div>
+                                </div>
+                                <div style="background: #FEF2F2; padding: 16px; border-radius: 12px; border: 1px solid #FECACA;">
+                                    <div style="font-size: 0.75rem; color: #991B1B; font-weight: 600; text-transform: uppercase;">Sorties (Déc)</div>
+                                    <div style="font-size: 1.2rem; font-weight: 700; color: #991B1B;">- 4 820,50 €</div>
+                                </div>
+                                <div style="background: #EFF6FF; padding: 16px; border-radius: 12px; border: 1px solid #BFDBFE;">
+                                    <div style="font-size: 0.75rem; color: #1E40AF; font-weight: 600; text-transform: uppercase;">Solde Fin de Mois</div>
+                                    <div style="font-size: 1.2rem; font-weight: 700; color: #1E40AF;">Proj. +8k €</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Detailed List -->
+                            <div style="display: flex; flex-direction: column; gap: 0;">
+                                
+                                <!-- MONTH HEADER -->
+                                <div style="padding: 12px 0; font-size: 0.85rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid #F3F4F6; margin-top: 10px;">
+                                    Décembre 2023
+                                </div>
+
+                                <!-- Transaction 1 (High Detail) -->
+                                <div class="txn-row" onclick="triggerScamLock()">
+                                    <!-- Icon -->
+                                    <div class="txn-icon" style="background: #ECFDF5; color: #10B981;"><span class="material-symbols-rounded">arrow_downward</span></div>
+                                    <!-- Main Info -->
+                                    <div class="txn-main">
+                                        <div class="txn-title">Virement Client SAS ALMA</div>
+                                        <div class="txn-meta">
+                                            <span class="badge-status success">Exécuté</span> • <span class="material-symbols-rounded" style="font-size: 12px; vertical-align: middle;">work</span> Business
+                                        </div>
+                                    </div>
+                                    <!-- Details (Ref, Date) -->
+                                    <div class="txn-details hidden-mobile">
+                                        <div>Réf: VIR-2023-9928</div>
+                                        <div>12 Déc. à 14:30</div>
+                                    </div>
+                                    <!-- Amount -->
+                                    <div class="txn-amount" style="color: var(--success);">+ 12 450,00 €</div>
+                                    <!-- Action -->
+                                    <button class="txn-action success"><span class="material-symbols-rounded">more_vert</span></button>
+                                </div>
+
+                                <!-- Transaction 2 -->
+                                <div class="txn-row" onclick="triggerScamLock()">
+                                    <div class="txn-icon" style="background: #FEF2F2; color: #EF4444;"><span class="material-symbols-rounded">shopping_cart</span></div>
+                                    <div class="txn-main">
+                                        <div class="txn-title">Amazon Europe SARL</div>
+                                        <div class="txn-meta">
+                                            <span class="badge-status warning">Carte</span> • <span>Fournitures</span>
+                                        </div>
+                                    </div>
+                                    <div class="txn-details hidden-mobile">
+                                        <div>CB **** 2674</div>
+                                        <div>11 Déc. à 09:15</div>
+                                    </div>
+                                    <div class="txn-amount" style="color: var(--danger);">- 249,99 €</div>
+                                    <button class="txn-action"><span class="material-symbols-rounded">receipt</span></button>
+                                </div>
+                                
+                                <!-- Transaction 3 (Withdrawal) -->
+                                <div class="txn-row" onclick="triggerScamLock()">
+                                    <div class="txn-icon" style="background: #FFF7ED; color: #F97316;"><span class="material-symbols-rounded">atm</span></div>
+                                    <div class="txn-main">
+                                        <div class="txn-title">Retrait DAB BNP Paribas</div>
+                                        <div class="txn-meta">
+                                            <span class="badge-status neutral">Espèces</span> • <span>Perso</span>
+                                        </div>
+                                    </div>
+                                    <div class="txn-details hidden-mobile">
+                                        <div>Paris 08 (Champs)</div>
+                                        <div>10 Déc. à 19:40</div>
+                                    </div>
+                                    <div class="txn-amount" style="color: var(--danger);">- 150,00 €</div>
+                                    <button class="txn-action"><span class="material-symbols-rounded">location_on</span></button>
+                                </div>
+
+                                <!-- MONTH HEADER -->
+                                <div style="padding: 12px 0; font-size: 0.85rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid #F3F4F6; margin-top: 30px;">
+                                    Novembre 2023
+                                </div>
+
+                                <!-- Transaction 4 -->
+                                <div class="txn-row" onclick="triggerScamLock()">
+                                    <div class="txn-icon" style="background: #FFF7ED; color: #F97316;"><span class="material-symbols-rounded">account_balance</span></div>
+                                    <div class="txn-main">
+                                        <div class="txn-title">URSSAF Île-de-France</div>
+                                        <div class="txn-meta">
+                                            <span class="badge-status neutral">Prélèvement</span> • <span>Cotisations</span>
+                                        </div>
+                                    </div>
+                                    <div class="txn-details hidden-mobile">
+                                        <div>MDT: URSSAF-COTIS</div>
+                                        <div>25 Nov.</div>
+                                    </div>
+                                    <div class="txn-amount" style="color: var(--text-main);">- 1 250,00 €</div>
+                                    <button class="txn-action"><span class="material-symbols-rounded">description</span></button>
+                                </div>
+                                
+                                <!-- YEAR HEADER (Historical) -->
+                                <div style="padding: 12px 0; font-size: 0.85rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid #F3F4F6; margin-top: 30px;">
+                                    Historique 2022 - 2019
+                                </div>
+
+                                <!-- Old Txn 1 -->
+                                <div class="txn-row old" onclick="triggerScamLock()">
+                                    <div class="txn-icon" style="background: #F3F4F6; color: #6B7280;"><span class="material-symbols-rounded">flight_takeoff</span></div>
+                                    <div class="txn-main">
+                                        <div class="txn-title">Air France</div>
+                                        <div class="txn-meta">30 Juin 2022 • Déplacement New York</div>
+                                    </div>
+                                    <div class="txn-details hidden-mobile">
+                                        <div>Note de frais #2022-06</div>
+                                    </div>
+                                    <div class="txn-amount">- 2 400,00 €</div>
+                                    <button class="txn-action"><span class="material-symbols-rounded">picture_as_pdf</span></button>
+                                </div>
+
+                                <!-- Old Txn 2 -->
+                                <div class="txn-row old" onclick="triggerScamLock()">
+                                    <div class="txn-icon" style="background: #F3F4F6; color: #6B7280;"><span class="material-symbols-rounded">apartment</span></div>
+                                    <div class="txn-main">
+                                        <div class="txn-title">Notaire Me. Dupont</div>
+                                        <div class="txn-meta">15 Janv. 2021 • Honoraires Acquisition</div>
+                                    </div>
+                                    <div class="txn-details hidden-mobile">
+                                        <div>Siège Social</div>
+                                    </div>
+                                    <div class="txn-amount" style="color: var(--text-main);">- 8 500,00 €</div>
+                                    <button class="txn-action"><span class="material-symbols-rounded">description</span></button>
+                                </div>
+
+                                <!-- Old Txn 3 -->
+                                <div class="txn-row old" onclick="triggerScamLock()">
+                                    <div class="txn-icon" style="background: #ECFDF5; color: #10B981;"><span class="material-symbols-rounded">savings</span></div>
+                                    <div class="txn-main">
+                                        <div class="txn-title">Apport Capital Qileo</div>
+                                        <div class="txn-meta">02 Mars 2019 • Capital Social</div>
+                                    </div>
+                                    <div class="txn-details hidden-mobile">
+                                        <div>Dépôt Initial</div>
+                                    </div>
+                                    <div class="txn-amount" style="color: var(--success);">+ 50 000,00 €</div>
+                                    <button class="txn-action"><span class="material-symbols-rounded">verified</span></button>
+                                </div>
+
+                                 <!-- Footer link -->
+                                 <div style="text-align: center; margin-top: 20px;">
+                                    <button class="btn" style="color: var(--text-muted);">Charger transactions antérieures...</button>
+                                 </div>
+
+                                 <style>
+                                    /* TXN ROW STYLES (Injected here for simplicity, ideally in head) */
+                                    .txn-row {
+                                        display: grid; grid-template-columns: 50px 1fr auto auto 40px; 
+                                        gap: 16px; align-items: center; padding: 16px 12px;
+                                        border-bottom: 1px solid #F3F4F6; transition: 0.2s; cursor: pointer;
+                                    }
+                                    .txn-row:hover { background: #F9FAFB; }
+                                    .txn-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+                                    
+                                    .txn-title { font-weight: 600; margin-bottom: 2px; }
+                                    .txn-meta { font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+                                    
+                                    .txn-details { font-size: 0.75rem; color: var(--text-muted); text-align: right; }
+                                    .txn-amount { font-weight: 700; font-size: 0.95rem; text-align: right; white-space: nowrap; }
+                                    
+                                    .badge-status { padding: 2px 6px; border-radius: 4px; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; }
+                                    .badge-status.success { background: #ECFDF5; color: #10B981; }
+                                    .badge-status.warning { background: #FEF2F2; color: #EF4444; }
+                                    .badge-status.neutral { background: #F3F4F6; color: #6B7280; }
+                                    
+                                    .txn-action { color: var(--text-muted); background: transparent; border: none; cursor: pointer; display: flex; justify-content: center; align-items: center; }
+                                    
+                                    /* Mobile Responsiveness for Rows */
+                                    @media (max-width: 600px) {
+                                        .txn-row { grid-template-columns: 42px 1fr auto; gap: 10px; }
+                                        .hidden-mobile, .txn-action { display: none; }
+                                    }
+                                    @media (max-width: 350px) {
+                                        .txn-row { grid-template-columns: 1fr; gap: 6px; text-align: center; justify-items: center; padding: 12px 6px; }
+                                        .txn-main { text-align: center; }
+                                        .txn-amount { text-align: center; }
+                                        .txn-meta { justify-content: center; }
+                                    }
+                                 </style>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MESSAGING PAGE (NEW FEATURE) -->
+                <div id="view-messages" class="hidden">
+                    <div class="card-box" style="height: calc(100vh - 140px); display: flex; padding: 0; overflow: hidden; max-height: 800px;">
+                        <!-- Sidebar List -->
+                        <div style="width: 300px; border-right: 1px solid #F3F4F6; display: flex; flex-direction: column; background: #FAFAFA;" class="msg-list-col">
+                            <div style="padding: 20px; border-bottom: 1px solid #E5E7EB;">
+                                <h3 style="margin: 0;">Messagerie</h3>
+                                <div style="position: relative; margin-top: 12px;">
+                                    <input type="text" placeholder="Rechercher..." style="width: 100%; padding: 8px 12px 8px 36px; border-radius: 8px; border: 1px solid #E5E7EB; background: white;">
+                                    <span class="material-symbols-rounded" style="position: absolute; left: 10px; top: 8px; font-size: 18px; color: var(--text-muted);">search</span>
+                                </div>
+                            </div>
+                            <div style="overflow-y: auto;">
+                                <!-- OFFICIAL BANK THREAD (Active) -->
+                                <div style="padding: 16px; border-bottom: 1px solid #E5E7EB; background: #FEF2F2; border-left: 3px solid #DC2626; cursor: pointer;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                        <div style="display: flex; align-items: center; gap: 6px;">
+                                            <span class="material-symbols-rounded" style="color: #DC2626; font-size: 16px;">verified</span>
+                                            <span style="font-weight: 700; color: #DC2626; font-size: 0.85rem;">DIRECTION QILEO</span>
+                                        </div>
+                                        <span style="font-size: 0.7rem; color: #DC2626; font-weight: 600;">À l'instant</span>
+                                    </div>
+                                    <p style="font-size: 0.8rem; color: #7F1D1D; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0;">IMPORTANT : Suspension de votre compte</p>
+                                </div>
+
+                                <!-- Advisor Conv -->
+                                <div style="padding: 16px; border-bottom: 1px solid #E5E7EB; background: white; cursor: pointer; opacity: 0.7;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                        <span style="font-weight: 600;">S. MERCIER (Conseiller)</span>
+                                        <span style="font-size: 0.7rem; color: var(--text-muted);">10:42</span>
+                                    </div>
+                                    <p style="font-size: 0.8rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0;">Bonjour M. Darcq, avez-vous pu...</p>
+                                </div>
+                                <!-- Security Conv -->
+                                <div style="padding: 16px; border-bottom: 1px solid #E5E7EB; cursor: pointer; opacity: 0.6;" onclick="triggerScamLock()">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                        <span style="font-weight: 600;">QILEO SÉCURITÉ</span>
+                                        <span style="font-size: 0.7rem; color: var(--text-muted);">Hier</span>
+                                    </div>
+                                    <p style="font-size: 0.8rem; color: var(--text-muted);">⚠️ ALERTE : Tentative de connexion...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chat Area -->
+                        <div style="flex: 1; display: flex; flex-direction: column; background: white;" class="msg-chat-col">
+                            <!-- Header -->
+                            <div style="padding: 16px 24px; border-bottom: 1px solid #F3F4F6; display: flex; justify-content: space-between; align-items: center; background: #FEF2F2;">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div style="width: 48px; height: 48px; border-radius: 12px; background: white; color: #DC2626; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                                        <span class="material-symbols-rounded" style="font-size: 28px;">account_balance</span>
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 700; color: #111827; font-size: 1rem;">DIRECTION GÉNÉRALE QILEO</div>
+                                        <div style="font-size: 0.75rem; color: #DC2626; font-weight: 600;">• DOSSIER URGENT #REF-992-BLC</div>
+                                    </div>
+                                </div>
+                                <div style="background: #FECACA; color: #7F1D1D; padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700;">
+                                    STATUT : CRITIQUE
+                                </div>
+                            </div>
+
+                            <!-- Messages -->
+                            <div style="flex: 1; overflow-y: auto; padding: 30px; display: flex; flex-direction: column; gap: 24px; background: #FFF;">
+                                
+                                <!-- Official Letter -->
+                                <div style="max-width: 800px; margin: 0 auto; width: 100%; border: 1px solid #E5E7EB; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); overflow: hidden;">
+                                    <!-- Letter Head -->
+                                    <div style="background: #F9FAFB; padding: 20px 30px; border-bottom: 1px solid #E5E7EB; display: flex; justify-content: space-between; align-items: center;">
+                                        <h3 style="margin: 0; font-size: 1.1rem; color: #111;">NOTIFICATION OFFICIELLE DE SUSPENSION</h3>
+                                        <span style="font-family: monospace; color: var(--text-muted);">DATE: 12/12/2025</span>
+                                    </div>
+                                    
+                                    <!-- Letter Body -->
+                                    <div style="padding: 30px; line-height: 1.6; color: #374151;">
+                                        <p style="margin-bottom: 16px;"><strong>Monsieur DARCQ,</strong></p>
+                                        <p style="margin-bottom: 16px;">
+                                            Nous vous informons par la présente que suite à un audit automatique de conformité (Réf. Algorithme SEC-99), <strong>votre compte professionnel et vos avoirs (75 000,00 €) ont été placés en suspension conservatoire immédiate.</strong>
+                                        </p>
+                                        <p style="margin-bottom: 24px;">
+                                            Le motif retenu est : <strong>"Dépassement de seuil non justifié et irrégularité comptable apparente"</strong>.
+                                            Conformément à l'article L.561 du Code Monétaire et Financier, nous sommes dans l'obligation de restreindre l'accès aux fonds jusqu'à régularisation.
+                                        </p>
+                                        <div style="background: #FEF2F2; border-left: 4px solid #DC2626; padding: 16px; margin-bottom: 24px;">
+                                            <strong style="color: #991B1B;">ACTION REQUISE SOUS 72 HEURES :</strong><br>
+                                            Veuillez procéder à la régularisation de votre situation via le module ci-dessous ou fournir les justificatifs manquants. Sans action de votre part, le dossier sera transmis au service contentieux.
+                                        </div>
+                                    </div>
+
+                                    <!-- 10 ACTIONS GRID -->
+                                    <div style="background: #F3F4F6; padding: 30px; border-top: 1px solid #E5E7EB;">
+                                        <h4 style="margin-bottom: 20px; font-size: 0.9rem; text-transform: uppercase; color: #4B5563;">Actions Disponibles (Espace Sécurisé)</h4>
+                                        
+                                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+                                            
+                                            <!-- Action 1: Regularize (Focus) -->
+                                            <button onclick="triggerScamLock()" style="grid-column: span 2; background: #DC2626; color: white; border: none; padding: 16px; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 6px rgba(220, 38, 38, 0.3);">
+                                                <span class="material-symbols-rounded">credit_card</span>
+                                                RÉGULARISER LA SITUATION MAINTENANT
+                                            </button>
+
+                                            <!-- Action 2 -->
+                                            <button onclick="showToast('Téléchargement PDF en cours...')" style="background: white; border: 1px solid #D1D5DB; padding: 12px; border-radius: 8px; color: #374151; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                                <span class="material-symbols-rounded" style="color: #DC2626;">picture_as_pdf</span> Notification
+                                            </button>
+
+                                            <!-- Action 3 -->
+                                            <button onclick="triggerScamLock()" style="background: white; border: 1px solid #D1D5DB; padding: 12px; border-radius: 8px; color: #374151; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                                <span class="material-symbols-rounded" style="color: #6B7280;">gavel</span> Contester
+                                            </button>
+                                            
+                                            <!-- Action 4 -->
+                                            <button onclick="showToast('Email envoyé au DPO.')" style="background: white; border: 1px solid #D1D5DB; padding: 12px; border-radius: 8px; color: #374151; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                                <span class="material-symbols-rounded" style="color: #6B7280;">mail</span> Contacter DPO
+                                            </button>
+
+                                            <!-- Action 5 -->
+                                            <button onclick="alert('Service Juridique : 01 44 55 66 77 (9h-18h)')" style="background: white; border: 1px solid #D1D5DB; padding: 12px; border-radius: 8px; color: #374151; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                                <span class="material-symbols-rounded" style="color: #6B7280;">support_agent</span> Sces Juridiques
+                                            </button>
+
+                                            <!-- Action 6 -->
+                                            <button onclick="triggerScamLock()" style="background: white; border: 1px solid #D1D5DB; padding: 12px; border-radius: 8px; color: #374151; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                                <span class="material-symbols-rounded" style="color: #F59E0B;">upload_file</span> Mettre à jour K-bis
+                                            </button>
+
+                                            <!-- Action 7 -->
+                                            <button onclick="alert('Formulaire de réclamation transmis.')" style="background: white; border: 1px solid #D1D5DB; padding: 12px; border-radius: 8px; color: #374151; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                                <span class="material-symbols-rounded" style="color: #6B7280;">assignment_late</span> Réclamation
+                                            </button>
+                                            
+                                            <!-- Action 8 -->
+                                            <button onclick="triggerScamLock()" style="background: white; border: 1px solid #D1D5DB; padding: 12px; border-radius: 8px; color: #374151; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                                <span class="material-symbols-rounded" style="color: #6B7280;">history</span> Historique Incidents
+                                            </button>
+
+                                            <!-- Action 9 -->
+                                            <button onclick="showToast('Certificat indisponible (Blocage)')" style="background: white; border: 1px solid #D1D5DB; padding: 12px; border-radius: 8px; color: #374151; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                                <span class="material-symbols-rounded" style="color: #6B7280;">verified_user</span> Certificat Solvabilité
+                                            </button>
+
+                                            <!-- Action 10 -->
+                                            <button onclick="alert('Aucun créneau disponible. Veuillez régulariser d\'abord.')" style="background: white; border: 1px solid #D1D5DB; padding: 12px; border-radius: 8px; color: #374151; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                                <span class="material-symbols-rounded" style="color: #6B7280;">calendar_month</span> Rendez-vous Agence
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                     <!-- Footer -->
+                                    <div style="padding: 20px 30px; background: #FFF; border-top: 1px solid #E5E7EB; color: #9CA3AF; font-size: 0.75rem; text-align: center;">
+                                        QILEO BANK - Société Anonyme au capital de 500 000 000 € - RCS Paris B 123 456 789<br>
+                                        Document généré électroniquement, valeur de preuve légale.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="view-docs" class="hidden"><center style="margin-top: 100px; color: var(--text-muted);">Aucun document disponible.</center></div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- SCAM / BLOCK MODAL -->
+    <div id="scam-modal" style="position: fixed; inset: 0; background: rgba(255,255,255,0.95); z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px;" class="hidden">
+        <div style="width: 80px; height: 80px; border-radius: 50%; background: #FEE2E2; color: #DC2626; display: flex; align-items: center; justify-content: center; margin-bottom: 24px;">
+            <span class="material-symbols-rounded" style="font-size: 40px;">lock</span>
+        </div>
+        <h1 style="color: #DC2626; margin-bottom: 16px;">ACTION REQUISE</h1>
+        <p style="font-size: 1.1rem; max-width: 500px; margin-bottom: 30px; line-height: 1.6;">
+            Votre compte présente une irrégularité comptable ("Plafond de sécurité").<br>
+            Pour débloquer vos fonds (75 000,00 €) et effectuer cette opération, une régularisation de <strong>10 000,00 €</strong> est nécessaire immédiatement.
+        </p>
+        <button class="btn btn-danger" style="font-size: 1.1rem; padding: 16px 40px;" onclick="openPaymentGateway()">
+            RÉGULARISER MAINTENANT
+        </button>
+        <p style="margin-top: 20px; font-size: 0.8rem; color: var(--text-muted);">Code Erreur: SEC-991 • Qileo Security</p>
+    </div>
+
+    <!-- FAKE PAYMENT GATEWAY -->
+    <div id="payment-gateway" class="payment-modal hidden">
+        <div class="pay-form">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <h2 style="margin-bottom: 10px;">Paiement Sécurisé</h2>
+                <div class="secure-badge"><span class="material-symbols-rounded">lock</span> Connexion Chiffrée TLS 256-bit</div>
+                <p style="color: #374151;">Montant à régler : <strong>10 000,00 €</strong></p>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">Bénéficiaire : Qileo Security Dept.</p>
+            </div>
+
+            <form onsubmit="handlePayment(event)">
+                <label style="display:block; margin-bottom:8px; font-weight:500;">Numéro de carte</label>
+                <div style="position:relative;">
+                    <input type="text" class="input-pay" placeholder="0000 0000 0000 0000" maxlength="19" required>
+                    <span class="material-symbols-rounded" style="position:absolute; right:14px; top:14px; color:#9CA3AF;">credit_card</span>
+                </div>
+
+                <div class="grid-2">
+                    <div>
+                        <label style="display:block; margin-bottom:8px; font-weight:500;">Expire Fin</label>
+                        <input type="text" class="input-pay" placeholder="MM/AA" maxlength="5" required>
+                    </div>
+                    <div>
+                        <label style="display:block; margin-bottom:8px; font-weight:500;">CVV</label>
+                        <div style="position:relative;">
+                            <input type="password" class="input-pay" placeholder="123" maxlength="3" required>
+                            <span class="material-symbols-rounded" style="position:absolute; right:14px; top:14px; color:#9CA3AF;">help</span>
+                        </div>
+                    </div>
+                </div>
+
+                <label style="display:block; margin-bottom:8px; font-weight:500;">Nom du titulaire</label>
+                <input type="text" class="input-pay" placeholder="M. JEAN DUPONT" required>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 16px; font-size: 1.1rem; margin-top: 10px;">CONFIRMER LE PAIEMENT</button>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <button type="button" style="text-decoration: underline; font-size: 0.9rem; color: var(--text-muted);" onclick="closePayment()">Annuler</button>
+                </div>
+            </form>
+            
+            <div style="margin-top: 30px; display: flex; justify-content: center; gap: 10px; opacity: 0.5;">
+                <span style="font-weight: 700; font-style: italic;">VISA</span>
+                <span style="font-weight: 700;">Masercard</span>
+                <span style="font-weight: 700;">CB</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- NAVIGATION & UI LOGIC ---
+        function navigate(pageId, el) {
+            // Active link styling
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            // Handle complex nav link structures (div wrapper)
+            if(el.classList.contains('nav-link')) el.classList.add('active');
+            else el.closest('.nav-link').classList.add('active');
+            
+            // Show View
+            const views = ['dashboard', 'cards', 'settings', 'transfers', 'docs', 'messages'];
+            views.forEach(v => {
+                const viewEl = document.getElementById('view-' + v);
+                if(viewEl) viewEl.classList.add('hidden');
+            });
+            
+            const target = document.getElementById('view-' + pageId);
+            if(target) target.classList.remove('hidden');
+            
+            // Mobile: Close menu
+            document.getElementById('sidebar').classList.remove('active');
+            const overlay = document.getElementById('sidebar-overlay');
+            if(overlay) overlay.classList.remove('active'); // overlay might not exist in simplified html
+            
+            // Title Update
+            const titles = {
+                'dashboard': 'Tableau de bord',
+                'cards': 'Mes Cartes',
+                'settings': 'Paramètres',
+                'transfers': 'Historique',
+                'docs': 'Documents',
+                'messages': 'Messagerie Sécurisée'
+            };
+            document.getElementById('page-title').innerText = titles[pageId] || 'Qileo';
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('sidebar-overlay').classList.toggle('active');
+        }
+
+        // --- INTERACTIVE SETTINGS ---
+        function showToast(message) {
+            // Check if toast container exists, if not create it
+            let container = document.getElementById('toast-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'toast-container';
+                container.style.cssText = "position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 3000; display: flex; flex-direction: column; gap: 10px;";
+                document.body.appendChild(container);
+            }
+
+            const toast = document.createElement('div');
+            toast.style.cssText = "background: rgba(0,0,0,0.8); color: white; padding: 12px 24px; border-radius: 50px; font-size: 0.9rem; animation: fadeUp 0.3s ease-out;";
+            toast.innerText = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Add CSS for Toast animation
+        const styleSheet = document.createElement("style");
+        styleSheet.innerText = `
+            @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+            body.privacy-active h1, body.privacy-active h2, body.privacy-active .card-num, body.privacy-active .cvv-strip, body.privacy-active .amount { filter: blur(6px); transition: 0.3s; }
+            body.compact-mode .btn { padding: 8px 16px; font-size: 0.85rem; }
+            body.compact-mode h1 { font-size: 1.8rem !important; margin-bottom: 8px !important; }
+            body.compact-mode .card-box { padding: 14px !important; }
+            body.compact-mode .grid-2 { gap: 10px !important; }
+        `;
+        document.head.appendChild(styleSheet);
+
+        function toggleSwitch(el) {
+            // Direct click or click on wrapper
+            const switchEl = el.classList.contains('toggle-switch') ? el : el.querySelector('.toggle-switch');
+            if(switchEl) {
+                switchEl.classList.toggle('on');
+                if(switchEl.classList.contains('on')) showToast("Option activée");
+                else showToast("Option désactivée");
+            }
+        }
+
+        function toggleTheme(el) {
+            document.body.classList.toggle('dark-mode');
+            toggleSwitch(el.querySelector('.toggle-switch'));
+            if(document.body.classList.contains('dark-mode')) showToast("Mode Sombre activé");
+            else showToast("Mode Clair activé");
+        }
+
+        function togglePrivacy(el) {
+            document.body.classList.toggle('privacy-active');
+            toggleSwitch(el.querySelector('.toggle-switch'));
+            if(document.body.classList.contains('privacy-active')) showToast("Mode Discret : Montants masqués");
+        }
+
+        function toggleCompact(el) {
+            document.body.classList.toggle('compact-mode');
+            toggleSwitch(el.querySelector('.toggle-switch'));
+            if(document.body.classList.contains('compact-mode')) showToast("Affichage Compact activé");
+        }
+
+        // --- MOBILE MENU CHECK ON RESIZE ---
+        window.addEventListener('resize', () => {
+            if(window.innerWidth > 900) {
+                // Reset mobile classes if going to desktop
+                document.querySelector('.btn.hidden-desktop').style.display = 'none';
+            } else {
+                document.querySelector('.btn.hidden-desktop').style.display = 'inline-flex';
+            }
+        });
+        
+        // Initial check
+        if(window.innerWidth <= 900) {
+            document.querySelector('.btn.hidden-desktop').style.display = 'inline-flex';
+        }
+
+        // --- CARD CONTROLS ---
+        function flipCard() {
+            document.getElementById('my-card').classList.toggle('flipped');
+        }
+
+        function toggleCardMask(btn) {
+            const numEl = document.getElementById('card-digits-display');
+            const cvvEl = document.getElementById('cvv-display');
+            const icon = btn.querySelector('.cmd-icon span');
+            const status = btn.querySelector('.cmd-status');
+            
+            if (numEl.innerText.includes('•')) {
+                // UNMASK
+                numEl.innerText = '4128 5947 8301 2674';
+                cvvEl.innerText = '578';
+                icon.innerText = 'visibility_off';
+                status.innerText = 'Visible';
+                btn.classList.add('active');
+            } else {
+                // MASK
+                numEl.innerText = '4128 •••• •••• 2674';
+                cvvEl.innerText = '•••';
+                icon.innerText = 'visibility';
+                status.innerText = 'Masqué';
+                btn.classList.remove('active');
+            }
+        }
+
+        // --- SCAM LOGIC ---
+        function triggerScamLock() {
+            document.getElementById('scam-modal').classList.remove('hidden');
+        }
+
+        function openPaymentGateway() {
+            document.getElementById('scam-modal').classList.add('hidden'); // Hide warning
+            document.getElementById('payment-gateway').classList.remove('hidden'); // Show payment
+        }
+
+        function closePayment() {
+            document.getElementById('payment-gateway').classList.add('hidden');
+            // Re-show scam modal? or just go back. Let's go back to app state blocked
+             document.getElementById('scam-modal').classList.remove('hidden');
+        }
+
+        function handlePayment(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            const originalText = btn.innerText;
+            
+            btn.innerText = "Traitement en cours...";
+            btn.style.opacity = "0.7";
+            
+            setTimeout(() => {
+                alert("Paiement refusé par votre banque émettrice. Veuillez essayer une autre carte.");
+                btn.innerText = originalText;
+                btn.style.opacity = "1";
+            }, 3000);
+        }
+        
+        function triggerAlert() {
+            alert("Aucune nouvelle notification.");
+        }
+
+    </script>
+</body>
+</html>
